@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Огуречный тест на лошпедство</title>
+    <style>
+        body {
+            background: #1e3602;
+            background-image: radial-gradient(circle at 10% 30%, #2c4c08, #0e1f01);
+            font-family: 'Courier New', 'Comic Neue', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background-color: #fffef7;
+            border-radius: 48px 24px 48px 24px;
+            box-shadow: 15px 15px 0px #5a3e1a;
+            padding: 2rem 2rem 2.5rem;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            border: 3px solid #ab8e4c;
+        }
+        .card img {
+            max-width: 80px;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+        h1 {
+            font-size: 1.8rem;
+            color: #2a5c00;
+            margin: 0 0 0.5rem 0;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+        .sub {
+            color: #6a4b1c;
+            font-size: 0.9rem;
+            border-bottom: 2px dotted #e6c87a;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+        .message {
+            background: #f9f2d9;
+            padding: 1.2rem;
+            border-radius: 24px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2f2b1f;
+            margin: 1rem 0;
+            border-left: 8px solid #b8860b;
+        }
+        button {
+            background-color: #d6a02e;
+            border: none;
+            color: #1d2e03;
+            font-size: 1.7rem;
+            font-weight: bold;
+            font-family: monospace;
+            padding: 12px 25px;
+            margin-top: 10px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #6e481c;
+            width: 90%;
+        }
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #6e481c;
+        }
+        footer {
+            font-size: 0.7rem;
+            margin-top: 1.8rem;
+            color: #a28b5c;
+        }
+        .counter {
+            background: #fff1ca;
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <!-- Черепаха (опционально, можно простой текст) -->
+    <div style="font-size: 60px;">🐢</div>
+    <h1>ТЕСТ НА ЛОШПЕДА</h1>
+    <div class="sub">Огуречная комиссия</div>
+
+    <div class="counter" id="attemptCounter"></div>
+    <div class="message" id="messageText">
+        Ты не лошпед?<br>Нажми и докажи.
+    </div>
+
+    <button id="mainButton">Я НЕ ЛОШПЕД</button>
+    <footer>
+        © Черепашьи пиписьки, 2026<br>
+        спорить бесполезно
+    </footer>
+</div>
+
+<script>
+    // Готовим счётчик попыток
+    let attempts = localStorage.getItem('ogurec_attempts');
+
+    if(attempts === null) {
+        attempts = 0;
+        localStorage.setItem('ogurec_attempts', attempts);
+    } else {
+        attempts = parseInt(attempts);
+    }
+
+    // Массив фраз-ответов (бесконечная петля, но каждый раз случайно из похожих)
+    const insults = [
+        "Лошпед бы именно так и сказал.",
+        "Подумай ещё раз. Кнопка для лошпедов.",
+        "Не-а. Ты лошпед. Жми ещё.",
+        "Огурец подтверждает: лошпед.",
+        "Вторая попытка? Результат тот же.",
+        "Слышь, не позорься перед черепахой.",
+        "А вот это уже чистая лошпедина.",
+        "Даже не смешно. Ты лошпед.",
+        "Сдаётся. Давно пора признать."
+    ];
+
+    // Функция обновления сообщения и счётчика
+    function updatePage() {
+        const counterElem = document.getElementById('attemptCounter');
+        const msgElem = document.getElementById('messageText');
+
+        // Показываем число попыток
+        if (attempts === 0) {
+            counterElem.innerText = "попытка №1 | посмотрим...";
+        } else {
+            counterElem.innerText = `попыток: ${attempts + 1} | упрямый какой`;
+        }
+
+        // Выбираем оскорбление в зависимости от количества попыток
+        let text = "";
+        if (attempts === 0) {
+            text = "Ты не лошпед?<br>Нажми и докажи.";
+        } else if (attempts === 1) {
+            text = "Ха. Лошпед. Жми дальше.";
+        } else if (attempts === 2) {
+            text = "Две попытки — тот же диагноз.<br>Ты лошпед.";
+        } else if (attempts === 3) {
+            text = "Огурец устал повторять.<br>Ты лошпедов лошпед.";
+        } else if (attempts === 4) {
+            text = "Четвёртый раз. Четвёртый!<br>Здесь диагноз любят ставить?";
+        } else if (attempts === 5) {
+            text = "Пять. Теперь официально:<br>ЛОШПЕД ГОДА";
+        } else {
+            // Для самых упорных – случайные из массива, чтобы не надоело
+            const randomIdx = Math.floor(Math.random() * insults.length);
+            text = insults[randomIdx] + " (попытка " + (attempts+1) + ")";
+        }
+
+        msgElem.innerHTML = text;
+    }
+
+    // Увеличиваем счётчик при клике
+    function handleClick() {
+        attempts++;
+        localStorage.setItem('ogurec_attempts', attempts);
+        updatePage();
+
+        // Доп. фишка: на каждые 3 клика — меняем текст кнопки немного
+        const btn = document.getElementById('mainButton');
+        if (attempts >= 7) {
+            btn.innerText = "НУ ХВАТИТ, ЛОШПЕД";
+        } else if (attempts >= 3) {
+            btn.innerText = "Я ВСЁ РАВНО НЕ ЛОШПЕД";
+        } else {
+            btn.innerText = "Я НЕ ЛОШПЕД";
+        }
+    }
+
+    // Инициализация
+    updatePage();
+
+    // Вешаем обработчик
+    const button = document.getElementById('mainButton');
+    button.addEventListener('click', handleClick);
+</script>
+</body>
+</html>
